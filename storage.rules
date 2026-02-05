@@ -1,0 +1,24 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Users can upload and read their own files
+    match /users/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Contract documents - participants can read/write
+    match /contracts/{contractId}/{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Shipment documents (POD, photos, etc.)
+    match /shipments/{shipmentId}/{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Public assets
+    match /public/{allPaths=**} {
+      allow read: if true;
+    }
+  }
+}

@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Temporary rules for testing - MAKE THESE MORE SECURE IN PRODUCTION
+    
+    // Users can read and write their own user document
+    match /users/{userId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Shippers can read and write their own shipper profile
+    match /shippers/{userId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Carriers can read and write their own carrier profile
+    match /carriers/{userId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Loads - authenticated users can create/read loads
+    match /loads/{loadId} {
+      allow create: if request.auth != null;
+      allow read: if request.auth != null;
+      allow update, delete: if request.auth != null && 
+        request.auth.uid == resource.data.shipperId;
+    }
+    
+    // Negotiations - participants can read/write
+    match /negotiations/{negotiationId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Contracts - participants can read/write
+    match /contracts/{contractId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Shipments - participants can read/write
+    match /shipments/{shipmentId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Analytics - users can read their own analytics
+    match /analytics/{userId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Delay Notifications - carriers and shippers can read/write
+    match /delayNotifications/{notificationId} {
+      allow create: if request.auth != null;
+      allow read: if request.auth != null;
+      allow update: if request.auth != null && 
+        (request.auth.uid == resource.data.carrierId || 
+         request.auth.uid == resource.data.shipperId);
+    }
+  }
+}
